@@ -113,7 +113,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--t1);outline-off
 
 .hero .bot{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-top:auto;padding-top:20px}
 .hero .lock{display:flex;align-items:flex-end;gap:10px}
-.hero .lock .n{font-size:140px;line-height:.82;margin-bottom:-.02em}
+.hero .lock .n{font-size:140px;line-height:.84;margin-bottom:0}
 .hero .unit{font-size:21px}
 .hero .sparkwrap{display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex:0 0 auto}
 .hero .minispark{display:flex;align-items:flex-end;gap:3px;height:36px}
@@ -223,17 +223,51 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--t1);outline-off
 .pdetail{margin-top:8px;padding:9px 12px;border-radius:14px;background:var(--raised);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .pdetail[hidden]{display:none}
 
-@media (max-width:375px){
-  .hero .lock .n{font-size:118px}
-  .dial{width:140px;height:140px;flex-basis:140px}
-  .stat .lock .n,.c-mon .lock .n{font-size:68px}
-  .rate .n{font-size:50px}
-}
-
-/* small mobile */
+@media (max-width:430px){.m-hide{display:none}}
+/* small mobile: high-density first screen */
 @media (max-width:599px){
-  .wrap{display:flex;flex-direction:column}
-  .dial{width:144px;height:144px;flex-basis:144px}
+  body{padding:calc(10px + env(safe-area-inset-top)) 12px calc(22px + env(safe-area-inset-bottom))}
+  .wrap{display:flex;flex-direction:column;gap:10px}
+  .hdr{padding:0 2px 2px}
+  .hdr .k{font-size:9.5px;margin-bottom:2px}
+  .hdr h1{font-size:22px}
+  .hero{min-height:0;padding:14px 14px 12px;border-radius:22px;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;grid-template-areas:"lock dial" "caps spark";align-items:center;gap:8px 10px}
+  .hero .top,.hero .bot{display:contents}
+  .hero .lock{grid-area:lock;padding-top:0;align-self:end}
+  .hero .lock .n{font-size:76px;line-height:.84}
+  .hero .unit{font-size:15px}
+  .dial{grid-area:dial;width:112px;height:112px;flex-basis:112px;margin:0;justify-self:end}
+  .hero .caps{grid-area:caps;gap:3px;padding-top:0}
+  .hero .caps .lbl{font-size:9.5px;letter-spacing:.4px}
+  .hero .caps #hmodel{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hero .sparkwrap{grid-area:spark;align-self:end;gap:3px}
+  .hero .minispark{height:24px;gap:2.5px}
+  .hero .minispark i{width:4px}
+  .pair{gap:10px}
+  .stat{min-height:0;padding:12px 13px 11px;border-radius:20px}
+  .stat .toprow .lbl{font-size:10px;letter-spacing:.4px}
+  .stat .lock{padding:6px 0 4px}
+  .stat .lock .n,.c-mon .lock .n{font-size:56px}
+  .stat .unit{font-size:13px}
+  .stat .foot{margin-top:4px}
+  .stat .foot .lbl{font-size:9.5px;letter-spacing:.3px}
+  .inv .actions{margin-top:6px;gap:5px}
+  .inv .keys{gap:5px}
+  .rkey{width:30px;height:30px}
+  .rkey svg{width:13px;height:13px}
+  .rate-chip{height:24px;padding:0 8px;font-size:9.5px;letter-spacing:.4px}
+  .cellstrip{margin-top:8px;height:4px;gap:2px}
+  .propbar{height:14px;margin-top:8px}
+  .mem-legend{gap:3px 6px;margin-top:7px}
+  .mem-key b{width:7px;height:7px}
+  .mem-key .lbl.s{font-size:9px;letter-spacing:.2px}
+  .full{border-radius:22px;padding:14px 14px 12px}
+  .net .rates{margin-top:6px;gap:10px}
+  .rate .lock{margin-top:5px}
+  .rate .n{font-size:46px}
+  .rate .unit{font-size:12px}
+  .chart-controls{margin-top:10px}
+  .chart{height:92px}
 }
 
 /* tablet */
@@ -334,7 +368,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--t1);outline-off
   <div class="pair">
     <section class="tile stat inv c-up">
       <div class="toprow">
-        <div class="lbl w">当前状态 · NOW</div>
+        <div class="lbl w">状态<span class="m-hide"> · NOW</span></div>
         <div class="lbl" id="liveTag">● LIVE</div>
       </div>
       <div class="lock">
@@ -367,7 +401,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--t1);outline-off
 
     <section class="tile stat c-mem">
       <div class="toprow">
-        <div class="lbl w">内存 · RAM</div>
+        <div class="lbl w">内存<span class="m-hide"> · RAM</span></div>
         <div class="lbl q" id="memTotal">-</div>
       </div>
       <div class="lock">
@@ -458,7 +492,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--t1);outline-off
   <!-- PROCESSES -->
   <section class="tile full plist">
     <div class="head">
-      <div class="lbl w">进程占用 · <span id="procCountLbl">TOP 10</span></div>
+      <div class="lbl w">进程占用 · <span id="procCountLbl">TOP 5</span></div>
       <div class="seg"><button id="sCpu" class="on" type="button">按 CPU</button><button id="sMem" type="button">按内存</button></div>
     </div>
     <div class="pbar-tools">
@@ -467,8 +501,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--t1);outline-off
         <button class="pfilter-clr" id="procClear" type="button" aria-label="清除过滤">×</button>
       </div>
       <div class="seg sm" id="procTopSeg">
-        <button data-lim="5" type="button">5</button>
-        <button data-lim="10" class="on" type="button">10</button>
+        <button data-lim="5" class="on" type="button">5</button>
+        <button data-lim="10" type="button">10</button>
       </div>
     </div>
     <div id="procRows"></div>
@@ -489,7 +523,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--t1);outline-off
   var theme = localStorage.getItem('vp_theme') === 'light' ? 'light' : 'dark';
   var paused = false;
   var sortBy = 'cpu';
-  var procLimit = 10;
+  var procLimit = 5;
   var procFilter = '';
   var chartMetric = 'net';
   var netWindow = 300;
@@ -828,15 +862,15 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--t1);outline-off
     var cp=c.total_percent||0;
     $('cpuN').textContent=String(Math.round(cp));
     $('cores').textContent=h.cpu_cores||'-';
-    $('hmodel').textContent=(h.cpu_model||'').replace(/\(R\)|\(TM\)/g,'').replace(/ CPU /,' ').toUpperCase();
+    $('hmodel').textContent=(h.cpu_model||'').replace(/\(R\)|\(TM\)/g,'').replace(/ CPU /,' ').replace(/ @ [\d.]+GHz/i,'').toUpperCase();
     var la=c.load_avg||[];
     $('hload').textContent='负载 '+la.map(function(x){return (Math.round(x*100)/100).toFixed(2)}).join(' · ');
     var steal=Math.round(c.steal_percent||0);
-    $('hbreak').textContent='USER\u00a0'+Math.round(c.user_percent||0)+'% · SYS\u00a0'+Math.round(c.system_percent||0)+'% · IO\u00a0'+Math.round(c.iowait_percent||0)+'%'+(steal>0?' · ST\u00a0'+steal+'%':'');
+    $('hbreak').textContent='USER '+Math.round(c.user_percent||0)+'% · SYS '+Math.round(c.system_percent||0)+'% · IO '+Math.round(c.iowait_percent||0)+'%'+(steal>0?' · ST '+steal+'%':'');
     var hc=hist.cpu||[], pk=0, sum=0;
     for(var i=0;i<hc.length;i++){pk=Math.max(pk,hc[i]);sum+=hc[i]}
     var avg=hc.length?(sum/hc.length):cp;
-    $('hpeak').textContent='5M 峰值 '+Math.round(pk)+'% · 均值 '+Math.round(avg)+'%';
+    $('hpeak').textContent='5M 峰 '+Math.round(pk)+'% · 均 '+Math.round(avg)+'%';
 
     var pc=c.per_core||[];
     if(pc.length>1){
@@ -873,7 +907,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--t1);outline-off
     var pAct=Math.max(2, actM/totM*100), pCache=Math.max(2, dispCache/totM*100), pAvail=Math.max(2, availM/totM*100);
     var pSum=pAct+pCache+pAvail;
     $('memN').textContent=String(Math.round(mem.percent||0));
-    $('memTotal').textContent=bytes(usedM)+' / '+bytes(totM);
+    $('memTotal').textContent=bytes(usedM,true)+'/'+bytes(totM,true);
     $('mpAct').style.width=(pAct/pSum*100).toFixed(1)+'%';
     $('mpCache').style.width=(pCache/pSum*100).toFixed(1)+'%';
     $('mpAvail').style.width=(pAvail/pSum*100).toFixed(1)+'%';
@@ -986,7 +1020,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--t1);outline-off
   $('procTopSeg').addEventListener('click', function(e){
     var btn=e.target.closest('button[data-lim]');
     if(!btn) return;
-    procLimit=Number(btn.getAttribute('data-lim'))||10;
+    procLimit=Number(btn.getAttribute('data-lim'))||5;
     $('procCountLbl').textContent='TOP '+procLimit;
     var bs=$('procTopSeg').querySelectorAll('button');
     for(var i=0;i<bs.length;i++) bs[i].className=(bs[i]===btn?'on':'');

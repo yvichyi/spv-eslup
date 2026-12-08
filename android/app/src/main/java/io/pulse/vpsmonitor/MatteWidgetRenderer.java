@@ -65,145 +65,147 @@ public final class MatteWidgetRenderer {
 
         // Outer chassis
         p.setColor(chassisCol);
-        c.drawRoundRect(new RectF(0, 0, W, H), 38f, 38f, p);
+        c.drawRoundRect(new RectF(0, 0, W, H), 36f, 36f, p);
 
-        // Tile 1: Left Hero Plate (12..300, 12..308)
+        // Tile 1: Left Hero Plate (10..294, 10..310)
         p.setColor(tileCol);
-        c.drawRoundRect(new RectF(12, 12, 300, 308), 28f, 28f, p);
+        c.drawRoundRect(new RectF(10, 10, 294, 310), 26f, 26f, p);
 
-        // Tile 2: Top-Right Inverted Plate (310..668, 12..154)
+        // Tile 2: Top-Right Inverted Plate (302..670, 10..158)
         p.setColor(invCol);
-        c.drawRoundRect(new RectF(310, 12, 668, 154), 28f, 28f, p);
+        c.drawRoundRect(new RectF(302, 10, 670, 158), 26f, 26f, p);
 
-        // Tile 3: Bottom-Right Network Plate (310..668, 164..308)
+        // Tile 3: Bottom-Right Network Plate (302..670, 166..310)
         p.setColor(tileCol);
-        c.drawRoundRect(new RectF(310, 164, 668, 308), 28f, 28f, p);
+        c.drawRoundRect(new RectF(302, 166, 670, 310), 26f, 26f, p);
 
         // --- LEFT HERO CONTENT ---
         Paint mono = new Paint(Paint.ANTI_ALIAS_FLAG);
         mono.setTypeface(sMono);
-        mono.setLetterSpacing(0.05f);
+        mono.setLetterSpacing(0.03f);
 
-        mono.setTextSize(13f);
+        mono.setTextSize(22f);
         mono.setColor(t1);
-        c.drawText("CPU · " + s.cores + " VCPU", 28f, 40f, mono);
+        c.drawText("CPU · " + s.cores + "C", 24f, 42f, mono);
 
-        mono.setTextSize(12f);
+        mono.setTextSize(19f);
         mono.setColor(t2);
-        c.drawText(String.format(Locale.US, "LOAD %.2f", s.load1m), 28f, 60f, mono);
+        c.drawText(String.format(Locale.US, "LD %.2f", s.load1m), 24f, 68f, mono);
 
         // Sculpted Clay Dial top-right of hero tile
-        drawClayDial(c, 238f, 82f, 48f, (float) s.cpuPercent, t1, tickOffCol, isLight);
+        drawClayDial(c, 234f, 70f, 44f, (float) s.cpuPercent, t1, tickOffCol, isLight);
 
         // Hero big numeral lockup
         int cp = (int) Math.max(0, Math.min(100, Math.round(s.cpuPercent)));
-        String cpStr = s.ok || s.cpuPercent > 0 ? String.valueOf(cp) : "--";
+        String cpStr = (s.ok || s.cpuPercent > 0) ? String.valueOf(cp) : "--";
         Paint num = new Paint(Paint.ANTI_ALIAS_FLAG);
         num.setTypeface(sAntonio);
         num.setColor(t1);
-        float heroSize = cpStr.length() >= 3 ? 98f : 114f;
+        float heroSize = cpStr.length() >= 3 ? 96f : 114f;
         num.setTextSize(heroSize);
         float numW = num.measureText(cpStr);
-        float baseY = 282f;
-        c.drawText(cpStr, 28f, baseY, num);
+        float baseY = 288f;
+        c.drawText(cpStr, 24f, baseY, num);
 
         // Stacked unit (% / CPU)
         Paint unit = new Paint(Paint.ANTI_ALIAS_FLAG);
         unit.setTypeface(sAntonio);
         unit.setColor(t1);
-        unit.setTextSize(19f);
-        float ux = 28f + numW + 8f;
-        c.drawText("%", ux, baseY - 21f, unit);
+        unit.setTextSize(23f);
+        float ux = 24f + numW + 8f;
+        c.drawText("%", ux, baseY - 26f, unit);
         c.drawText("CPU", ux, baseY - 2f, unit);
 
-        // 8-bar monochrome CPU Spark bottom-right of hero
-        drawCpuSpark(c, 206f, 238f, 78f, 44f, s.cpuHist, t1, muteCol);
+        // 7-bar monochrome CPU Spark bottom-right of hero
+        drawCpuSpark(c, 200f, 236f, 78f, 52f, s.cpuHist, t1, muteCol);
 
         // --- TOP-RIGHT INVERTED TILE CONTENT ---
-        // Mode pill (AUTO 1M / LIVE 15S / OFFLINE)
         boolean offline = !s.ok && !syncing && "--:--".equals(s.timeStr);
         String modeLbl = syncing ? "SYNC" : (offline ? "OFFLINE" : (isLive ? "LIVE 15S" : "AUTO 1M"));
         int pillBg = offline ? amber : onInvDiv;
         int pillTx = offline ? 0xFF191919 : onInv;
 
         p.setColor(pillBg);
-        c.drawRoundRect(new RectF(326, 23, 422, 47), 12f, 12f, p);
+        c.drawRoundRect(new RectF(316, 21, 450, 51), 15f, 15f, p);
 
         // Mode indicator dot
         p.setColor(offline ? 0xFF191919 : (isLive ? 0xFFF02A3E : onInv));
-        c.drawCircle(338f, 35f, 3.5f, p);
+        c.drawCircle(331f, 36f, 4.5f, p);
 
-        mono.setTextSize(11f);
+        mono.setTextSize(17f);
         mono.setColor(pillTx);
-        c.drawText(modeLbl, 347f, 39f, mono);
+        c.drawText(modeLbl, 342f, 42f, mono);
 
-        mono.setTextSize(11.5f);
+        mono.setTextSize(18f);
         mono.setColor(onInv2);
-        c.drawText(s.timeStr, 430f, 39f, mono);
+        c.drawText(s.timeStr, 460f, 42f, mono);
 
-        // Theme Round Key (cx=598, cy=35, r=14)
+        // Theme Round Key (cx=596, cy=36, r=16)
         p.setColor(onInvDiv);
-        c.drawCircle(598f, 35f, 14f, p);
-        drawThemeGlyph(c, 598f, 35f, 6.5f, onInv);
+        c.drawCircle(596f, 36f, 16f, p);
+        drawThemeGlyph(c, 596f, 36f, 7.5f, onInv);
 
-        // Refresh Round Key (cx=636, cy=35, r=14)
+        // Refresh Round Key (cx=638, cy=36, r=16)
         p.setColor(onInv);
-        c.drawCircle(636f, 35f, 14f, p);
-        drawRefreshGlyph(c, 636f, 35f, 6.5f, invCol);
+        c.drawCircle(638f, 36f, 16f, p);
+        drawRefreshGlyph(c, 638f, 36f, 7.5f, invCol);
 
         // RAM + Month numeral lockups in inverted tile
-        float midBaseY = 109f;
+        float midBaseY = 120f;
         int mp = (int) Math.max(0, Math.min(100, Math.round(s.memPercent)));
         String mpStr = (s.ok || s.memPercent > 0) ? String.valueOf(mp) : "--";
         num.setColor(onInv);
-        num.setTextSize(54f);
+        num.setTextSize(62f);
         float mpW = num.measureText(mpStr);
-        c.drawText(mpStr, 326f, midBaseY, num);
+        c.drawText(mpStr, 316f, midBaseY, num);
 
         unit.setColor(onInv);
-        unit.setTextSize(13f);
-        c.drawText("%", 326f + mpW + 5f, midBaseY - 14f, unit);
+        unit.setTextSize(17f);
+        c.drawText("%", 316f + mpW + 6f, midBaseY - 19f, unit);
         unit.setColor(onInv2);
-        c.drawText("RAM", 326f + mpW + 5f, midBaseY - 1f, unit);
+        c.drawText("RAM", 316f + mpW + 6f, midBaseY - 1f, unit);
 
         // Month Traffic
         String[] monParts = s.quotaBytes > 0 ? PulseApiClient.fmtBytesParts(s.monthBytes) : new String[]{"--", "GB"};
         num.setColor(onInv);
-        num.setTextSize(54f);
+        num.setTextSize(monParts[0].length() >= 4 ? 54f : 62f);
         float monW = num.measureText(monParts[0]);
-        float monX = 496f;
+        float monX = 486f;
         c.drawText(monParts[0], monX, midBaseY, num);
 
         unit.setColor(onInv);
-        unit.setTextSize(13f);
-        c.drawText(monParts[1], monX + monW + 5f, midBaseY - 14f, unit);
+        unit.setTextSize(17f);
+        c.drawText(monParts[1], monX + monW + 6f, midBaseY - 19f, unit);
         unit.setColor(onInv2);
-        c.drawText("USED", monX + monW + 5f, midBaseY - 1f, unit);
+        c.drawText("MO", monX + monW + 6f, midBaseY - 1f, unit);
 
-        // 22-segment Cell Strip at bottom of inverted tile
-        drawSegmentStrip(c, 326f, 129f, 326f, 6f, 22, mp / 100f, onInv, onInvDiv);
+        // 18-segment Cell Strip at bottom of inverted tile
+        drawSegmentStrip(c, 316f, 135f, 338f, 8f, 18, mp / 100f, onInv, onInvDiv);
 
         // --- BOTTOM-RIGHT NETWORK PLATE CONTENT ---
-        // RX arrow + speed
-        drawArrow(c, 331f, 185f, true, cyan);
-        mono.setTextSize(13f);
-        mono.setColor(t1);
-        c.drawText(PulseApiClient.fmtRate(s.rxBps), 342f, 190f, mono);
+        String rxStr = PulseApiClient.fmtRate(s.rxBps);
+        String txStr = PulseApiClient.fmtRate(s.txBps);
 
-        // TX arrow + speed
-        drawArrow(c, 434f, 185f, false, t2);
+        drawArrow(c, 322f, 191f, true, cyan);
+        mono.setTextSize(19f);
+        mono.setColor(t1);
+        c.drawText(rxStr, 334f, 198f, mono);
+
+        float rxEnd = 334f + mono.measureText(rxStr);
+        float txArrowX = Math.max(428f, rxEnd + 16f);
+        drawArrow(c, txArrowX, 191f, false, t2);
         mono.setColor(t2);
-        c.drawText(PulseApiClient.fmtRate(s.txBps), 445f, 190f, mono);
+        c.drawText(txStr, txArrowX + 12f, 198f, mono);
 
         // Uptime right-aligned
         String upText = "UP " + PulseApiClient.fmtUp(s.uptimeSec);
-        mono.setTextSize(11.5f);
+        mono.setTextSize(17f);
         mono.setColor(t2);
         float upW = mono.measureText(upText);
-        c.drawText(upText, 652f - upW, 190f, mono);
+        c.drawText(upText, 654f - upW, 198f, mono);
 
-        // 16-bar Network History Chart
-        drawNetHistoryChart(c, 326f, 204f, 326f, 88f, s.rxHist, s.txHist, cyan, muteCol, raisedCol, divCol);
+        // 14-bar Network History Chart
+        drawNetHistoryChart(c, 316f, 212f, 338f, 82f, s.rxHist, s.txHist, cyan, muteCol, raisedCol, divCol);
 
         return bmp;
     }
@@ -234,24 +236,24 @@ public final class MatteWidgetRenderer {
 
         Paint mono = new Paint(Paint.ANTI_ALIAS_FLAG);
         mono.setTypeface(sMono);
-        mono.setLetterSpacing(0.05f);
+        mono.setLetterSpacing(0.03f);
 
-        mono.setTextSize(15f);
+        mono.setTextSize(24f);
         mono.setColor(t1);
-        c.drawText("VPS PULSE", 28f, 44f, mono);
+        c.drawText("PULSE", 26f, 48f, mono);
 
-        mono.setTextSize(13f);
+        mono.setTextSize(20f);
         mono.setColor(t2);
-        String sub = syncing ? "SYNCING..." : ((s.ok ? s.timeStr : "OFFLINE") + (isLive ? " · LIVE" : " · AUTO"));
-        c.drawText(sub, 28f, 65f, mono);
+        String sub = syncing ? "SYNC..." : ((s.ok ? s.timeStr : "OFF") + (isLive ? " LIVE" : " AUTO"));
+        c.drawText(sub, 26f, 76f, mono);
 
         // Top-right refresh Round Key
         p.setColor(invCol);
-        c.drawCircle(352f, 44f, 18f, p);
-        drawRefreshGlyph(c, 352f, 44f, 8f, onInv);
+        c.drawCircle(348f, 48f, 22f, p);
+        drawRefreshGlyph(c, 348f, 48f, 9.5f, onInv);
 
         // Sculpted Clay Dial center-right
-        drawClayDial(c, 272f, 174f, 84f, (float) s.cpuPercent, t1, tickOffCol, isLight);
+        drawClayDial(c, 278f, 178f, 80f, (float) s.cpuPercent, t1, tickOffCol, isLight);
 
         // Bottom-left giant CPU%
         int cp = (int) Math.max(0, Math.min(100, Math.round(s.cpuPercent)));
@@ -259,37 +261,37 @@ public final class MatteWidgetRenderer {
         Paint num = new Paint(Paint.ANTI_ALIAS_FLAG);
         num.setTypeface(sAntonio);
         num.setColor(t1);
-        num.setTextSize(cpStr.length() >= 3 ? 104f : 124f);
+        num.setTextSize(cpStr.length() >= 3 ? 110f : 136f);
         float numW = num.measureText(cpStr);
-        float baseY = 360f;
-        c.drawText(cpStr, 28f, baseY, num);
+        float baseY = 364f;
+        c.drawText(cpStr, 26f, baseY, num);
 
         Paint unit = new Paint(Paint.ANTI_ALIAS_FLAG);
         unit.setTypeface(sAntonio);
         unit.setColor(t1);
-        unit.setTextSize(21f);
-        float ux = 28f + numW + 8f;
-        c.drawText("%", ux, baseY - 24f, unit);
+        unit.setTextSize(25f);
+        float ux = 26f + numW + 8f;
+        c.drawText("%", ux, baseY - 28f, unit);
         c.drawText("CPU", ux, baseY - 2f, unit);
 
         // Bottom-right RAM + RX rate
         int mp = (int) Math.max(0, Math.min(100, Math.round(s.memPercent)));
         String ramTxt = "RAM " + ((s.ok || s.memPercent > 0) ? mp + "%" : "--");
-        mono.setTextSize(14f);
+        mono.setTextSize(23f);
         mono.setColor(t1);
         float ramW = mono.measureText(ramTxt);
-        c.drawText(ramTxt, 372f - ramW, 314f, mono);
+        c.drawText(ramTxt, 374f - ramW, 310f, mono);
 
         // Mini cyan RAM strip
-        drawSegmentStrip(c, 260f, 326f, 112f, 6f, 8, mp / 100f, cyan, muteCol);
+        drawSegmentStrip(c, 250f, 322f, 124f, 8f, 8, mp / 100f, cyan, muteCol);
 
         // Net RX
         String rxTxt = PulseApiClient.fmtRate(s.rxBps);
-        mono.setTextSize(13f);
+        mono.setTextSize(21f);
         mono.setColor(cyan);
         float rxW = mono.measureText(rxTxt);
-        drawArrow(c, 372f - rxW - 12f, 353f, true, cyan);
-        c.drawText(rxTxt, 372f - rxW, 358f, mono);
+        drawArrow(c, 374f - rxW - 14f, 355f, true, cyan);
+        c.drawText(rxTxt, 374f - rxW, 362f, mono);
 
         return bmp;
     }
@@ -308,7 +310,7 @@ public final class MatteWidgetRenderer {
             boolean big = (i % 5 == 0);
             boolean card = (i % 15 == 0);
             float rr = card ? r2 + R * 0.04f : (big ? r2 + R * 0.02f : r2);
-            tp.setStrokeWidth(Math.max(1.5f, R * (card ? 0.042f : (big ? 0.034f : 0.024f))));
+            tp.setStrokeWidth(Math.max(1.6f, R * (card ? 0.044f : (big ? 0.036f : 0.025f))));
             tp.setColor(i < lit ? tickOn : tickOff);
             c.drawLine(
                     (float) (cx + Math.cos(ang) * r1), (float) (cy + Math.sin(ang) * r1),
@@ -360,7 +362,7 @@ public final class MatteWidgetRenderer {
         Paint ptr = new Paint(Paint.ANTI_ALIAS_FLAG);
         ptr.setColor(0xFFF6EFEF);
         ptr.setStrokeCap(Paint.Cap.ROUND);
-        ptr.setStrokeWidth(Math.max(2.6f, R * 0.058f));
+        ptr.setStrokeWidth(Math.max(2.6f, R * 0.06f));
         c.drawLine(
                 (float) (cx + Math.cos(ptrAng) * (capR * 0.52f)),
                 (float) (cy + Math.sin(ptrAng) * (capR * 0.52f)),
@@ -370,8 +372,8 @@ public final class MatteWidgetRenderer {
     }
 
     private static void drawCpuSpark(Canvas c, float x, float y, float w, float h, float[] hist, int onCol, int muteCol) {
-        int B = 8;
-        float gap = 3.5f;
+        int B = 7;
+        float gap = 4f;
         float bw = (w - gap * (B - 1)) / B;
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         int start = Math.max(0, hist.length - 64);
@@ -389,16 +391,16 @@ public final class MatteWidgetRenderer {
                 }
                 val = cnt > 0 ? sum / cnt : 0f;
             }
-            float bh = val < 0.5f ? 4f : Math.max(5f, Math.min(100f, val) / 100f * h);
+            float bh = val < 0.5f ? 5f : Math.max(6f, Math.min(100f, val) / 100f * h);
             p.setColor(val < 0.5f ? muteCol : onCol);
             p.setAlpha(val < 0.5f ? 255 : (int) (95 + (i / (float) (B - 1)) * 160));
             float bx = x + i * (bw + gap);
-            c.drawRoundRect(new RectF(bx, y + h - bh, bx + bw, y + h), 2.5f, 2.5f, p);
+            c.drawRoundRect(new RectF(bx, y + h - bh, bx + bw, y + h), 3f, 3f, p);
         }
     }
 
     private static void drawSegmentStrip(Canvas c, float x, float y, float w, float h, int n, float ratio, int onCol, int offCol) {
-        float gap = 3.5f;
+        float gap = 4f;
         float sw = (w - gap * (n - 1)) / n;
         int lit = Math.round(Math.max(0f, Math.min(1f, ratio)) * n);
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -418,7 +420,7 @@ public final class MatteWidgetRenderer {
         c.drawLine(x, y + h * 0.5f, x + w, y + h * 0.5f, gp);
         c.drawLine(x, y + h, x + w, y + h, gp);
 
-        int N = 16;
+        int N = 14;
         int nAll = Math.max(rxHist.length, txHist.length);
         if (nAll == 0) return;
         int start = Math.max(0, nAll - 120);
@@ -442,7 +444,7 @@ public final class MatteWidgetRenderer {
         float top = mx * 1.15f;
         float slot = w / N;
         float bw = slot * 0.64f;
-        float gap = 1.8f;
+        float gap = 2f;
         float barW = (bw - gap) / 2f;
 
         Paint bp = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -452,12 +454,12 @@ public final class MatteWidgetRenderer {
             float ht = bt[i] / top * (h - 4f);
 
             bp.setColor(hr > 1f ? cyan : stubCol);
-            float rh = Math.max(2.5f, hr);
-            c.drawRoundRect(new RectF(bx, y + h - rh, bx + barW, y + h), 2f, 2f, bp);
+            float rh = Math.max(3f, hr);
+            c.drawRoundRect(new RectF(bx, y + h - rh, bx + barW, y + h), 2.5f, 2.5f, bp);
 
             bp.setColor(ht > 1f ? muteCol : stubCol);
-            float th = Math.max(2.5f, ht);
-            c.drawRoundRect(new RectF(bx + barW + gap, y + h - th, bx + barW * 2 + gap, y + h), 2f, 2f, bp);
+            float th = Math.max(3f, ht);
+            c.drawRoundRect(new RectF(bx + barW + gap, y + h - th, bx + barW * 2 + gap, y + h), 2.5f, 2.5f, bp);
         }
     }
 
@@ -465,7 +467,7 @@ public final class MatteWidgetRenderer {
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         p.setColor(color);
         p.setStyle(Paint.Style.STROKE);
-        p.setStrokeWidth(Math.max(1.8f, r * 0.28f));
+        p.setStrokeWidth(Math.max(2.0f, r * 0.28f));
         p.setStrokeCap(Paint.Cap.ROUND);
         c.drawArc(new RectF(cx - r, cy - r, cx + r, cy + r), -45f, 285f, false, p);
 
@@ -485,7 +487,7 @@ public final class MatteWidgetRenderer {
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         p.setColor(color);
         p.setStyle(Paint.Style.STROKE);
-        p.setStrokeWidth(1.6f);
+        p.setStrokeWidth(1.8f);
         c.drawCircle(cx, cy, r, p);
         p.setStyle(Paint.Style.FILL);
         c.drawArc(new RectF(cx - r, cy - r, cx + r, cy + r), 90f, 180f, true, p);
@@ -495,17 +497,17 @@ public final class MatteWidgetRenderer {
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         p.setColor(color);
         p.setStyle(Paint.Style.STROKE);
-        p.setStrokeWidth(1.8f);
+        p.setStrokeWidth(2.2f);
         p.setStrokeCap(Paint.Cap.ROUND);
         p.setStrokeJoin(Paint.Join.ROUND);
         if (down) {
-            c.drawLine(cx, cy - 4.5f, cx, cy + 4.5f, p);
-            c.drawLine(cx - 3.2f, cy + 1.2f, cx, cy + 4.5f, p);
-            c.drawLine(cx + 3.2f, cy + 1.2f, cx, cy + 4.5f, p);
+            c.drawLine(cx, cy - 5.5f, cx, cy + 5.5f, p);
+            c.drawLine(cx - 4f, cy + 1.5f, cx, cy + 5.5f, p);
+            c.drawLine(cx + 4f, cy + 1.5f, cx, cy + 5.5f, p);
         } else {
-            c.drawLine(cx, cy - 4.5f, cx, cy + 4.5f, p);
-            c.drawLine(cx - 3.2f, cy - 1.2f, cx, cy - 4.5f, p);
-            c.drawLine(cx + 3.2f, cy - 1.2f, cx, cy - 4.5f, p);
+            c.drawLine(cx, cy - 5.5f, cx, cy + 5.5f, p);
+            c.drawLine(cx - 4f, cy - 1.5f, cx, cy - 5.5f, p);
+            c.drawLine(cx + 4f, cy - 1.5f, cx, cy - 5.5f, p);
         }
     }
 }
