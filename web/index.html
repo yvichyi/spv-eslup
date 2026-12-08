@@ -51,6 +51,7 @@ html[data-theme="light"]{
   --dial-shadow:8px 13px 14px rgba(0,0,0,.22),2px 4px 5px rgba(0,0,0,.18);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
 html,body{margin:0;background:var(--canvas);color:var(--t1);font-family:var(--sans);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;transition:background .22s ease,color .22s ease}
 body{padding:calc(18px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom))}
 button,input{font:inherit;color:inherit}
@@ -72,11 +73,11 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--t1);outline-off
 .full{border-radius:26px;padding:16px 18px 14px}
 
 /* header */
-.hdr{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;padding:0 4px 6px}
-.hdr .k{margin-bottom:5px}
-.hdr h1{margin:0;font-size:28px;font-weight:800;line-height:1.1;letter-spacing:-.01em}
+.hdr{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:0 4px 4px}
+.hdr .k{margin-bottom:3px}
+.hdr h1{margin:0;font-size:28px;font-weight:800;line-height:1.08;letter-spacing:-.01em}
 .hdr .r{text-align:right;display:flex;flex-direction:column;gap:4px;align-items:flex-end;min-width:0}
-.status-line{display:inline-flex;align-items:center;gap:6px}
+.status-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:9999px;background:var(--tile)}
 .pulse-dot{width:6px;height:6px;border-radius:50%;background:var(--t1);flex:none;transition:opacity .25s ease}
 .pulse-dot.off{opacity:.35}
 .pulse-dot.blink{animation:pdot 1.4s ease-in-out infinite}
@@ -88,6 +89,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--t1);outline-off
 .hero{border-radius:26px;padding:20px 18px 16px;min-height:330px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
 .hero .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 .hero .caps{display:flex;flex-direction:column;gap:6px;padding-top:2px;min-width:0;flex:1}
+.hero .caps-top,.hero .caps-meta{display:flex;flex-direction:column;gap:5px;min-width:0}
 .hero .caps .lbl{white-space:normal;overflow:visible}
 .cores-strip{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}
 .core-tag{padding:2px 6px;border-radius:6px;background:var(--raised);font-family:var(--mono);font-size:9.5px;letter-spacing:.4px;color:var(--t2);font-variant-numeric:tabular-nums}
@@ -226,21 +228,27 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--t1);outline-off
 @media (max-width:430px){.m-hide{display:none}}
 /* small mobile: high-density first screen */
 @media (max-width:599px){
-  body{padding:calc(10px + env(safe-area-inset-top)) 12px calc(22px + env(safe-area-inset-bottom))}
-  .wrap{display:flex;flex-direction:column;gap:10px}
-  .hdr{padding:0 2px 2px}
+  body{padding:calc(6px + env(safe-area-inset-top)) 12px calc(20px + env(safe-area-inset-bottom))}
+  .wrap{display:flex;flex-direction:column;gap:9px}
+  .hdr{padding:0 2px}
   .hdr .k{font-size:9.5px;margin-bottom:2px}
-  .hdr h1{font-size:22px}
-  .hero{min-height:0;padding:14px 14px 12px;border-radius:22px;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;grid-template-areas:"lock dial" "caps spark";align-items:center;gap:8px 10px}
-  .hero .top,.hero .bot{display:contents}
-  .hero .lock{grid-area:lock;padding-top:0;align-self:end}
-  .hero .lock .n{font-size:76px;line-height:.84}
+  .hdr h1{font-size:21px}
+  .hdr .r{gap:3px}
+  .status-pill{padding:3px 8px}
+  .status-pill .lbl{font-size:10px}
+  #clock{font-size:9.5px}
+  .hero{min-height:0;padding:13px 14px 12px;border-radius:22px;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto auto;grid-template-areas:"ctop dial" "lock dial" "cmeta spark";align-items:center;column-gap:10px;row-gap:5px}
+  .hero .top,.hero .caps,.hero .bot{display:contents}
+  .hero .caps-top{grid-area:ctop;gap:2px;align-self:end}
+  .hero .caps-top .lbl{font-size:10px;letter-spacing:.45px}
+  .hero .caps-top #hmodel{font-size:9.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hero .lock{grid-area:lock;padding-top:2px;align-self:start}
+  .hero .lock .n{font-size:74px;line-height:.84}
   .hero .unit{font-size:15px}
-  .dial{grid-area:dial;width:112px;height:112px;flex-basis:112px;margin:0;justify-self:end}
-  .hero .caps{grid-area:caps;gap:3px;padding-top:0}
-  .hero .caps .lbl{font-size:9.5px;letter-spacing:.4px}
-  .hero .caps #hmodel{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .hero .sparkwrap{grid-area:spark;align-self:end;gap:3px}
+  .dial{grid-area:dial;width:112px;height:112px;flex-basis:112px;margin:0;justify-self:end;align-self:center}
+  .hero .caps-meta{grid-area:cmeta;gap:2px;padding-top:4px;border-top:1px solid var(--div)}
+  .hero .caps-meta .lbl{font-size:9.5px;letter-spacing:.35px}
+  .hero .sparkwrap{grid-area:spark;align-self:end;gap:3px;padding-top:4px;border-top:1px solid var(--div)}
   .hero .minispark{height:24px;gap:2.5px}
   .hero .minispark i{width:4px}
   .pair{gap:10px}
@@ -320,7 +328,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--t1);outline-off
     </div>
     <div class="r">
       <div id="hdrAlert" class="cap" hidden><svg viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M6 1L11.2 10.5H0.8L6 1ZM5.3 4.5V7.3H6.7V4.5H5.3ZM5.3 8.2V9.5H6.7V8.2H5.3Z"/></svg><span id="hdrAlertTxt">ALERT</span></div>
-      <div class="lbl w status-line" id="hdrStatusWrap"><span class="pulse-dot blink" id="pulseDot"></span><span id="status">连接中</span></div>
+      <div class="status-pill" id="hdrStatusWrap"><span class="pulse-dot blink" id="pulseDot"></span><span class="lbl w" id="status">连接中</span></div>
       <div class="lbl" id="clock">--:--:-- · 北京时间</div>
     </div>
   </header>
@@ -329,12 +337,16 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--t1);outline-off
   <section class="tile hero">
     <div class="top">
       <div class="caps">
-        <div class="lbl w" id="hcpu">CPU · <span id="cores">-</span> VCPU</div>
-        <div class="lbl" id="hmodel">-</div>
-        <div class="lbl" id="hload">负载 - · - · -</div>
-        <div class="lbl" id="hbreak">USER - · SYS - · IO -</div>
-        <div class="lbl q" id="hpeak">5M 峰值 - · 均值 -</div>
-        <div class="cores-strip" id="coresStrip" hidden></div>
+        <div class="caps-top">
+          <div class="lbl w" id="hcpu">CPU · <span id="cores">-</span> VCPU</div>
+          <div class="lbl" id="hmodel">-</div>
+        </div>
+        <div class="caps-meta">
+          <div class="lbl" id="hload">负载 - · - · -</div>
+          <div class="lbl" id="hbreak">USER - · SYS - · IO -</div>
+          <div class="lbl q" id="hpeak">5M 峰 - · 均 -</div>
+          <div class="cores-strip" id="coresStrip" hidden></div>
+        </div>
       </div>
       <div class="dial" id="dial" role="button" tabindex="0" title="点击立即刷新采样">
         <svg class="ticks" id="ticks" viewBox="0 0 200 200" aria-hidden="true"></svg>
@@ -515,12 +527,14 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--t1);outline-off
 
 <script>
 (function(){
+  function lsGet(k, def){try{var v=localStorage.getItem(k);return v===null?def:v}catch(e){return def}}
+  function lsSet(k, v){try{localStorage.setItem(k,v)}catch(e){}}
   var RATES = [2000, 5000, 10000];
-  var savedRate = Number(localStorage.getItem('vp_rate') || 0);
+  var savedRate = Number(lsGet('vp_rate', '0'));
   var rateIdx = (savedRate >= 0 && savedRate < RATES.length) ? savedRate : 0;
   var POLL = RATES[rateIdx];
-  var netUnit = localStorage.getItem('vp_net_unit') === 'bps' ? 'bps' : 'bytes';
-  var theme = localStorage.getItem('vp_theme') === 'light' ? 'light' : 'dark';
+  var netUnit = lsGet('vp_net_unit', 'bytes') === 'bps' ? 'bps' : 'bytes';
+  var theme = lsGet('vp_theme', 'dark') === 'light' ? 'light' : 'dark';
   var paused = false;
   var sortBy = 'cpu';
   var procLimit = 5;
@@ -580,7 +594,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--t1);outline-off
 
   function applyTheme(next){
     theme = next === 'light' ? 'light' : 'dark';
-    localStorage.setItem('vp_theme', theme);
+    lsSet('vp_theme', theme);
     if(theme==='light'){
       document.documentElement.setAttribute('data-theme','light');
       $('metaTheme').setAttribute('content','#ECECE8');
@@ -844,6 +858,9 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--t1);outline-off
       } else if(fails===1){
         $('status').textContent='连接抖动';
         dot.className='pulse-dot';
+      } else if(!m){
+        $('status').textContent='连接中 · '+(POLL/1000)+'S';
+        dot.className='pulse-dot blink';
       } else {
         $('status').textContent='实时 · '+(POLL/1000)+'S';
         dot.className='pulse-dot blink';
@@ -1110,13 +1127,13 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--t1);outline-off
   $('btnRate').onclick=function(){
     rateIdx=(rateIdx+1)%RATES.length;
     POLL=RATES[rateIdx];
-    localStorage.setItem('vp_rate', String(rateIdx));
+    lsSet('vp_rate', String(rateIdx));
     syncToggleUI();
     if(!paused) schedulePoll(POLL);
   };
   $('btnNetUnit').onclick=function(){
     netUnit=(netUnit==='bytes'?'bps':'bytes');
-    localStorage.setItem('vp_net_unit', netUnit);
+    lsSet('vp_net_unit', netUnit);
     syncToggleUI();
     if(lastMetrics) render(lastMetrics, lastUsage, null);
   };
