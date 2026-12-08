@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Soft contact shadow -->
+    <path android:pathData="M57,59 m-28,0 a28,28 0 1,0 56,0 a28,28 0 1,0 -56,0"
+        android:fillColor="#66000000" />
+
+    <!-- Clay skirt -->
+    <path android:pathData="M54,54 m-26,0 a26,26 0 1,0 52,0 a26,26 0 1,0 -52,0">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="72"
+                android:endY="72"
+                android:startX="36"
+                android:startY="36"
+                android:type="linear">
+                <item android:color="#E83245" android:offset="0.0" />
+                <item android:color="#C01D31" android:offset="0.55" />
+                <item android:color="#7C0D1D" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Clay domed cap -->
+    <path android:pathData="M54,54 m-20.5,0 a20.5,20.5 0 1,0 41,0 a20.5,20.5 0 1,0 -41,0">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:centerX="47"
+                android:centerY="46"
+                android:gradientRadius="32"
+                android:type="radial">
+                <item android:color="#FF6A70" android:offset="0.0" />
+                <item android:color="#F02A3E" android:offset="0.52" />
+                <item android:color="#9E1426" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Pressed center groove -->
+    <path
+        android:pathData="M54,54 m-14,0 a14,14 0 1,0 28,0 a14,14 0 1,0 -28,0"
+        android:strokeColor="#7A0C1C"
+        android:strokeWidth="1.5" />
+
+    <!-- Off-white pointer -->
+    <path
+        android:pathData="M61.8,46.2 L65.8,42.2"
+        android:strokeColor="#F6EFEF"
+        android:strokeLineCap="round"
+        android:strokeWidth="2.8" />
+</vector>

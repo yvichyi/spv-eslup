@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+    <application
+        android:allowBackup="false"
+        android:hardwareAccelerated="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="VPS Pulse"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:theme="@style/AppTheme"
+        android:usesCleartextTraffic="false">
+
+        <activity
+            android:name=".MainActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden|smallestScreenSize|screenLayout"
+            android:exported="true"
+            android:launchMode="singleTop">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- 4x2 Full Card Widget -->
+        <receiver
+            android:name=".PulseCardWidgetProvider"
+            android:exported="true"
+            android:label="VPS Pulse 全能监控卡 (4×2)">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="io.pulse.vpsmonitor.REFRESH_CARD_WIDGET" />
+                <action android:name="io.pulse.vpsmonitor.TOGGLE_CARD_THEME" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/pulse_card_widget_info" />
+        </receiver>
+
+        <!-- 2x2 Matte Red Dial Widget -->
+        <receiver
+            android:name=".PulseDialWidgetProvider"
+            android:exported="true"
+            android:label="VPS Pulse 泥塑红旋钮 (2×2)">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="io.pulse.vpsmonitor.REFRESH_DIAL_WIDGET" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/pulse_dial_widget_info" />
+        </receiver>
+    </application>
+</manifest>
