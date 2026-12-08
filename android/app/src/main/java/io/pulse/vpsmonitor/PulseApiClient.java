@@ -1,5 +1,8 @@
 package io.pulse.vpsmonitor;
 
+import android.content.Context;
+import android.content.SharedPreferences;
+
 import org.json.JSONArray;
 import org.json.JSONObject;
 
@@ -20,8 +23,14 @@ public final class PulseApiClient {
     public static final String METRICS_URL = BASE_URL + "api/metrics";
     public static final String USAGE_URL = BASE_URL + "api/usage";
 
+    private static final String CACHE_PREFS = "pulse_api_cache";
+    private static final String KEY_METRICS_JSON = "metrics_json";
+    private static final String KEY_USAGE_JSON = "usage_json";
+    private static final String KEY_TIME_STR = "time_str";
+
     public static final class Snapshot {
         public boolean ok;
+        public int cores = 1;
         public double cpuPercent;
         public double load1m;
         public double memPercent;
@@ -30,53 +39,114 @@ public final class PulseApiClient {
         public long uptimeSec;
         public double monthBytes;
         public double quotaBytes;
-        public String timeStr;
+        public String timeStr = "--:--";
+        public float[] cpuHist = new float[0];
+        public float[] rxHist = new float[0];
+        public float[] txHist = new float[0];
     }
 
     private PulseApiClient() {}
 
-    public static Snapshot fetchSnapshot() {
-        Snapshot s = new Snapshot();
+    public static Snapshot getCachedSnapshot(Context ctx) {
+        SharedPreferences sp = ctx.getSharedPreferences(CACHE_PREFS, Context.MODE_PRIVATE);
+        String mRaw = sp.getString(KEY_METRICS_JSON, null);
+        String uRaw = sp.getString(KEY_USAGE_JSON, null);
+        String tStr = sp.getString(KEY_TIME_STR, "--:--");
+        return parse(mRaw, uRaw, tStr, mRaw != null);
+    }
+
+    public static Snapshot fetchAndCache(Context ctx) {
         SimpleDateFormat sdf = new SimpleDateFormat("HH:mm", Locale.US);
         sdf.setTimeZone(TimeZone.getTimeZone("Asia/Shanghai"));
-        s.timeStr = sdf.format(new Date());
+        String nowStr = sdf.format(new Date());
 
+        String mRaw = null;
+        String uRaw = null;
         try {
-            String mRaw = fetchUrl(METRICS_URL);
-            if (mRaw == null) {
-                return s;
-            }
-            JSONObject m = new JSONObject(mRaw);
-            JSONObject host = m.optJSONObject("host");
-            JSONObject cpu = m.optJSONObject("cpu");
-            JSONObject mem = m.optJSONObject("memory");
-            JSONObject net = m.optJSONObject("network");
-
-            s.cpuPercent = cpu != null ? cpu.optDouble("total_percent", 0) : 0;
-            if (cpu != null) {
-                JSONArray la = cpu.optJSONArray("load_avg");
-                if (la != null && la.length() > 0) {
-                    s.load1m = la.optDouble(0, 0);
-                }
-            }
-            s.memPercent = mem != null ? mem.optDouble("percent", 0) : 0;
-            s.rxBps = net != null ? net.optDouble("rx_bytes_per_sec", 0) : 0;
-            s.txBps = net != null ? net.optDouble("tx_bytes_per_sec", 0) : 0;
-            s.uptimeSec = host != null ? host.optLong("uptime_seconds", 0) : 0;
-            s.ok = true;
-
-            try {
-                String uRaw = fetchUrl(USAGE_URL);
-                if (uRaw != null) {
-                    JSONObject u = new JSONObject(uRaw);
-                    s.monthBytes = u.optDouble("rx_bytes", 0) + u.optDouble("tx_bytes", 0);
-                    s.quotaBytes = u.optDouble("total_bytes", 0);
-                }
-            } catch (Exception ignored) {
-            }
+            mRaw = fetchUrl(METRICS_URL);
         } catch (Exception ignored) {
         }
+        try {
+            uRaw = fetchUrl(USAGE_URL);
+        } catch (Exception ignored) {
+        }
+
+        SharedPreferences sp = ctx.getSharedPreferences(CACHE_PREFS, Context.MODE_PRIVATE);
+        if (mRaw != null) {
+            SharedPreferences.Editor ed = sp.edit();
+            ed.putString(KEY_METRICS_JSON, mRaw);
+            ed.putString(KEY_TIME_STR, nowStr);
+            if (uRaw != null) {
+                ed.putString(KEY_USAGE_JSON, uRaw);
+            }
+            ed.apply();
+            return parse(mRaw, uRaw != null ? uRaw : sp.getString(KEY_USAGE_JSON, null), nowStr, true);
+        } else {
+            Snapshot cached = getCachedSnapshot(ctx);
+            cached.ok = false;
+            return cached;
+        }
+    }
+
+    private static Snapshot parse(String mRaw, String uRaw, String timeStr, boolean ok) {
+        Snapshot s = new Snapshot();
+        s.timeStr = timeStr != null ? timeStr : "--:--";
+        s.ok = ok;
+        if (mRaw != null) {
+            try {
+                JSONObject m = new JSONObject(mRaw);
+                JSONObject host = m.optJSONObject("host");
+                JSONObject cpu = m.optJSONObject("cpu");
+                JSONObject mem = m.optJSONObject("memory");
+                JSONObject net = m.optJSONObject("network");
+                JSONObject hist = m.optJSONObject("history");
+
+                if (host != null) {
+                    s.cores = Math.max(1, host.optInt("cpu_cores", 1));
+                    s.uptimeSec = host.optLong("uptime_seconds", 0);
+                }
+                if (cpu != null) {
+                    s.cpuPercent = cpu.optDouble("total_percent", 0);
+                    JSONArray la = cpu.optJSONArray("load_avg");
+                    if (la != null && la.length() > 0) {
+                        s.load1m = la.optDouble(0, 0);
+                    }
+                }
+                if (mem != null) {
+                    s.memPercent = mem.optDouble("percent", 0);
+                }
+                if (net != null) {
+                    s.rxBps = net.optDouble("rx_bytes_per_sec", 0);
+                    s.txBps = net.optDouble("tx_bytes_per_sec", 0);
+                }
+                if (hist != null) {
+                    s.cpuHist = toFloatArray(hist.optJSONArray("cpu"));
+                    s.rxHist = toFloatArray(hist.optJSONArray("net_rx_bps"));
+                    s.txHist = toFloatArray(hist.optJSONArray("net_tx_bps"));
+                }
+            } catch (Exception ignored) {
+                s.ok = false;
+            }
+        }
+        if (uRaw != null) {
+            try {
+                JSONObject u = new JSONObject(uRaw);
+                s.monthBytes = u.optDouble("rx_bytes", 0) + u.optDouble("tx_bytes", 0);
+                s.quotaBytes = u.optDouble("total_bytes", 0);
+            } catch (Exception ignored) {
+            }
+        }
         return s;
+    }
+
+    private static float[] toFloatArray(JSONArray arr) {
+        if (arr == null) return new float[0];
+        int len = arr.length();
+        float[] out = new float[len];
+        for (int i = 0; i < len; i++) {
+            out[i] = (float) arr.optDouble(i, 0);
+        }
+        return out;
     }
 
     private static String fetchUrl(String urlStr) throws Exception {
@@ -101,8 +171,21 @@ public final class PulseApiClient {
         }
     }
 
-    public static String fmtBytes(double b) {
-        String[] u = {"B", "K", "M", "G", "T", "P"};
+    public static String[] fmtBytesParts(double b) {
+        String[] u = {"B", "KB", "MB", "GB", "TB", "PB"};
+        int i = 0;
+        while (b >= 1024.0 && i < u.length - 1) {
+            b /= 1024.0;
+            i++;
+        }
+        String n = (i == 0 || b >= 100.0)
+                ? String.format(Locale.US, "%.0f", b)
+                : String.format(Locale.US, "%.1f", b);
+        return new String[]{n, u[i]};
+    }
+
+    public static String fmtRate(double b) {
+        String[] u = {"B/S", "K/S", "M/S", "G/S"};
         int i = 0;
         while (b >= 1024.0 && i < u.length - 1) {
             b /= 1024.0;
@@ -114,17 +197,13 @@ public final class PulseApiClient {
         return String.format(Locale.US, "%.1f%s", b, u[i]);
     }
 
-    public static String fmtRate(double b) {
-        return fmtBytes(b) + "/S";
-    }
-
     public static String fmtUp(long s) {
         if (s <= 0) return "--";
         long d = s / 86400;
         long h = (s % 86400) / 3600;
         long m = (s % 3600) / 60;
-        if (d > 0) return d + "D" + h + "H";
-        if (h > 0) return h + "H" + m + "M";
+        if (d > 0) return d + "D " + h + "H";
+        if (h > 0) return h + "H " + m + "M";
         return m + "M";
     }
 }

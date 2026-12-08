@@ -161,13 +161,10 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
-        Intent cardRef = new Intent(this, PulseCardWidgetProvider.class);
-        cardRef.setAction(PulseCardWidgetProvider.ACTION_REFRESH);
-        sendBroadcast(cardRef);
-
-        Intent dialRef = new Intent(this, PulseDialWidgetProvider.class);
-        dialRef.setAction(PulseDialWidgetProvider.ACTION_REFRESH);
-        sendBroadcast(dialRef);
+        if (WidgetUpdater.hasAnyWidgets(this)) {
+            WidgetUpdater.ensureLiveServiceOrFallback(this);
+            WidgetUpdater.refreshNowAsync(this, null);
+        }
     }
 
     private void showOfflinePage() {

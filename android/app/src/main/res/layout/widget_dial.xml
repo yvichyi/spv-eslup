@@ -1,114 +1,43 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/wd_root"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@drawable/widget_card_dark"
-    android:orientation="vertical"
-    android:padding="11dp">
+    android:layout_height="match_parent">
 
-    <!-- Top row -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
-
-        <TextView
-            android:id="@+id/wd_lbl"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:fontFamily="monospace"
-            android:maxLines="1"
-            android:text="PULSE · --:--"
-            android:textColor="#A8A8AC"
-            android:textSize="9sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/wd_refresh"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:background="@drawable/widget_pill_inv"
-            android:fontFamily="monospace"
-            android:paddingLeft="7dp"
-            android:paddingRight="7dp"
-            android:paddingTop="2dp"
-            android:paddingBottom="2dp"
-            android:text="↻"
-            android:textColor="#191919"
-            android:textSize="10sp"
-            android:textStyle="bold" />
-    </LinearLayout>
-
-    <!-- Matte Red Clay Dial rendered via Canvas -->
     <ImageView
-        android:id="@+id/wd_dial_img"
+        android:id="@+id/wd_canvas"
         android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:layout_marginTop="2dp"
-        android:layout_marginBottom="2dp"
+        android:layout_height="match_parent"
+        android:contentDescription="VPS Pulse 泥塑红旋钮监控"
         android:scaleType="fitCenter" />
 
-    <!-- Bottom numbers -->
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="bottom"
-        android:orientation="horizontal">
+        android:layout_height="match_parent"
+        android:orientation="vertical">
 
         <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:orientation="vertical">
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="24"
+            android:orientation="horizontal">
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:fontFamily="monospace"
-                android:text="CPU"
-                android:textColor="#A8A8AC"
-                android:textSize="8.5sp" />
+            <FrameLayout
+                android:id="@+id/wd_hit_open_top"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="72" />
 
-            <TextView
-                android:id="@+id/wd_cpu"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:fontFamily="sans-serif-condensed"
-                android:includeFontPadding="false"
-                android:text="--%"
-                android:textColor="#FFFFFF"
-                android:textSize="22sp"
-                android:textStyle="bold" />
+            <FrameLayout
+                android:id="@+id/wd_hit_refresh"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="28" />
         </LinearLayout>
 
-        <LinearLayout
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:gravity="right"
-            android:orientation="vertical">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:fontFamily="monospace"
-                android:text="RAM"
-                android:textColor="#A8A8AC"
-                android:textSize="8.5sp" />
-
-            <TextView
-                android:id="@+id/wd_mem"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:fontFamily="sans-serif-condensed"
-                android:includeFontPadding="false"
-                android:text="--%"
-                android:textColor="#12B5F5"
-                android:textSize="19sp"
-                android:textStyle="bold" />
-        </LinearLayout>
+        <FrameLayout
+            android:id="@+id/wd_hit_open_main"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="76" />
     </LinearLayout>
-</LinearLayout>
+</FrameLayout>

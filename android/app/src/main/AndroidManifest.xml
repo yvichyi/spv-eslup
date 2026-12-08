@@ -3,6 +3,10 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application
         android:allowBackup="false"
@@ -24,15 +28,17 @@
             </intent-filter>
         </activity>
 
-        <!-- 4x2 Full Card Widget -->
+        <!-- 4x2 Matte Sculpt 3-Tile Card Widget -->
         <receiver
             android:name=".PulseCardWidgetProvider"
             android:exported="true"
-            android:label="VPS Pulse 全能监控卡 (4×2)">
+            android:label="VPS Pulse 仪表台 (4×2)">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
                 <action android:name="io.pulse.vpsmonitor.REFRESH_CARD_WIDGET" />
                 <action android:name="io.pulse.vpsmonitor.TOGGLE_CARD_THEME" />
+                <action android:name="io.pulse.vpsmonitor.TOGGLE_CARD_MODE" />
+                <action android:name="io.pulse.vpsmonitor.ALARM_TICK" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
@@ -52,5 +58,24 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/pulse_dial_widget_info" />
         </receiver>
+
+        <receiver
+            android:name=".PulseWidgetBootReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
+        <service
+            android:name=".PulseWidgetJobService"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+
+        <service
+            android:name=".PulseLiveService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
     </application>
 </manifest>
