@@ -35,9 +35,7 @@ public class PulseCardWidgetProvider extends AppWidgetProvider {
 
         if (ACTION_TOGGLE_THEME.equals(act)) {
             int wid = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, -1);
-            if (wid != -1) {
-                WidgetUpdater.toggleCardLight(context, wid);
-            }
+            WidgetUpdater.cycleWidgetTheme(context, wid);
             WidgetUpdater.renderAll(context, PulseApiClient.getCachedSnapshot(context), false);
         } else if (ACTION_TOGGLE_MODE.equals(act)) {
             boolean next = !WidgetUpdater.isLiveMode(context);

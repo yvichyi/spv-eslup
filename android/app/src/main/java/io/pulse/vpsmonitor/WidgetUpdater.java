@@ -22,6 +22,8 @@ public final class WidgetUpdater {
     public static final String ACTION_ALARM_TICK = "io.pulse.vpsmonitor.ALARM_TICK";
     private static final String PREFS = "pulse_widget_prefs";
     private static final String KEY_LIVE_MODE = "live_mode";
+    private static final String KEY_WIDGET_THEME = "widget_theme_idx";
+    public static final int THEME_COUNT = 6;
     private static final int JOB_ID = 9109;
     private static final int ALARM_REQ = 9110;
 
@@ -37,14 +39,33 @@ public final class WidgetUpdater {
         ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_LIVE_MODE, live).apply();
     }
 
+    public static int getWidgetTheme(Context ctx, int fallbackCardId) {
+        SharedPreferences sp = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        if (sp.contains(KEY_WIDGET_THEME)) {
+            int idx = sp.getInt(KEY_WIDGET_THEME, 0);
+            if (idx < 0 || idx >= THEME_COUNT) return 0;
+            return idx;
+        }
+        if (fallbackCardId != -1 && sp.getBoolean("light_" + fallbackCardId, false)) {
+            return 1;
+        }
+        return 0;
+    }
+
+    public static int cycleWidgetTheme(Context ctx, int sourceWidgetId) {
+        int next = (getWidgetTheme(ctx, sourceWidgetId) + 1) % THEME_COUNT;
+        ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+                .putInt(KEY_WIDGET_THEME, next)
+                .apply();
+        return next;
+    }
+
     public static boolean isCardLight(Context ctx, int appWidgetId) {
-        return ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean("light_" + appWidgetId, false);
+        return getWidgetTheme(ctx, appWidgetId) == 1;
     }
 
     public static void toggleCardLight(Context ctx, int appWidgetId) {
-        SharedPreferences sp = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-        boolean cur = sp.getBoolean("light_" + appWidgetId, false);
-        sp.edit().putBoolean("light_" + appWidgetId, !cur).apply();
+        cycleWidgetTheme(ctx, appWidgetId);
     }
 
     public static boolean hasAnyWidgets(Context ctx) {
@@ -60,12 +81,13 @@ public final class WidgetUpdater {
         int piFlags = PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE;
 
         int[] cardIds = mgr.getAppWidgetIds(new ComponentName(ctx, PulseCardWidgetProvider.class));
+        int firstCardId = (cardIds != null && cardIds.length > 0) ? cardIds[0] : -1;
+        int themeIdx = getWidgetTheme(ctx, firstCardId);
         if (cardIds != null && cardIds.length > 0) {
+            Bitmap cardBmp = MatteWidgetRenderer.renderCard(ctx, s, themeIdx, live, syncing);
             for (int id : cardIds) {
-                boolean isLight = isCardLight(ctx, id);
-                Bitmap bmp = MatteWidgetRenderer.renderCard(ctx, s, isLight, live, syncing);
                 RemoteViews rv = new RemoteViews(ctx.getPackageName(), R.layout.widget_card);
-                rv.setImageViewBitmap(R.id.w_canvas, bmp);
+                rv.setImageViewBitmap(R.id.w_canvas, cardBmp);
 
                 Intent openIntent = new Intent(ctx, MainActivity.class);
                 openIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
@@ -95,7 +117,7 @@ public final class WidgetUpdater {
 
         int[] dialIds = mgr.getAppWidgetIds(new ComponentName(ctx, PulseDialWidgetProvider.class));
         if (dialIds != null && dialIds.length > 0) {
-            Bitmap dialBmp = MatteWidgetRenderer.renderDial(ctx, s, false, live, syncing);
+            Bitmap dialBmp = MatteWidgetRenderer.renderDial(ctx, s, themeIdx, live, syncing);
             for (int id : dialIds) {
                 RemoteViews rv = new RemoteViews(ctx.getPackageName(), R.layout.widget_dial);
                 rv.setImageViewBitmap(R.id.wd_canvas, dialBmp);

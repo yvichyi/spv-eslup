@@ -2,6 +2,7 @@ package io.pulse.vpsmonitor;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.graphics.Color;
 import android.graphics.PorterDuff;
 import android.net.Uri;
 import android.os.Bundle;
@@ -35,7 +36,20 @@ public class MainActivity extends Activity {
     public final class PulseBridge {
         @JavascriptInterface
         public void setTheme(final boolean isLight) {
-            runOnUiThread(() -> applySystemBars(isLight));
+            runOnUiThread(() -> applySystemBars(isLight ? 0xFFECECE8 : 0xFF191919, isLight));
+        }
+
+        @JavascriptInterface
+        public void setThemeColor(final String hex, final boolean isLight) {
+            int parsed = isLight ? 0xFFECECE8 : 0xFF191919;
+            if (hex != null && !hex.isEmpty()) {
+                try {
+                    parsed = Color.parseColor(hex.trim());
+                } catch (IllegalArgumentException ignored) {
+                }
+            }
+            final int bg = parsed;
+            runOnUiThread(() -> applySystemBars(bg, isLight));
         }
     }
 
@@ -132,7 +146,7 @@ public class MainActivity extends Activity {
         root.addView(progressBar, pbParams);
         setContentView(root);
 
-        applySystemBars(false);
+        applySystemBars(0xFF191919, false);
 
         if (savedInstanceState != null) {
             webView.restoreState(savedInstanceState);
@@ -141,9 +155,13 @@ public class MainActivity extends Activity {
         }
     }
 
-    private void applySystemBars(boolean isLight) {
-        int bg = isLight ? 0xFFECECE8 : 0xFF191919;
-        int tile = isLight ? 0xFFFFFFFF : 0xFF2B2B2D;
+    private void applySystemBars(int bg, boolean isLight) {
+        int r = Color.red(bg);
+        int g = Color.green(bg);
+        int b = Color.blue(bg);
+        int tile = isLight
+                ? Color.rgb(Math.min(255, r + 14), Math.min(255, g + 14), Math.min(255, b + 14))
+                : Color.rgb(Math.min(255, r + 22), Math.min(255, g + 22), Math.min(255, b + 24));
         root.setBackgroundColor(bg);
         webView.setBackgroundColor(bg);
         swipeRefresh.setProgressBackgroundColorSchemeColor(tile);
@@ -168,18 +186,37 @@ public class MainActivity extends Activity {
     }
 
     private void showOfflinePage() {
+        PulseApiClient.Snapshot cached = PulseApiClient.getCachedSnapshot(this);
+        String cacheBlock = "";
+        if (cached != null && !"--:--".equals(cached.timeStr)) {
+            String rttTxt = cached.rttMs >= 0 ? PulseApiClient.fmtMs(cached.rttMs) : "--";
+            cacheBlock = "<div class='cache'>"
+                    + "<div class='ch'>上次快照 · " + cached.timeStr + "</div>"
+                    + "<div class='cg'>"
+                    + "<div><span>CPU</span><b>" + Math.round(cached.cpuPercent) + "%</b></div>"
+                    + "<div><span>RAM</span><b>" + Math.round(cached.memPercent) + "%</b></div>"
+                    + "<div><span>ICMP</span><b>" + rttTxt + "</b></div>"
+                    + "</div></div>";
+        }
         String html = "<!doctype html><html><head><meta charset='utf-8'>"
                 + "<meta name='viewport' content='width=device-width,initial-scale=1'>"
                 + "<style>body{margin:0;background:#191919;color:#fff;font-family:sans-serif;"
-                + "display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px}"
-                + ".card{background:#2B2B2D;border-radius:24px;padding:24px;max-width:340px;width:100%}"
+                + "display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px;box-sizing:border-box}"
+                + ".card{background:#2B2B2D;border-radius:24px;padding:24px;max-width:348px;width:100%;box-sizing:border-box}"
                 + ".k{font-family:monospace;font-size:11px;letter-spacing:1px;color:#A8A8AC;text-transform:uppercase}"
-                + "h2{margin:8px 0 12px;font-size:22px}p{color:#A8A8AC;font-size:14px;line-height:1.5;margin:0 0 20px}"
+                + "h2{margin:8px 0 10px;font-size:21px}p{color:#A8A8AC;font-size:13px;line-height:1.55;margin:0 0 14px}"
+                + ".tip{background:#222224;border-radius:12px;padding:10px 12px;font-size:12px;color:#C4C4C9;line-height:1.5;margin-bottom:14px}"
+                + ".cache{background:#1F1F21;border-radius:12px;padding:10px 12px;margin-bottom:16px}"
+                + ".ch{font-family:monospace;font-size:10px;color:#8E8E93;margin-bottom:8px;letter-spacing:.6px}"
+                + ".cg{display:flex;justify-content:space-between;font-family:monospace}"
+                + ".cg span{display:block;font-size:10px;color:#8E8E93}.cg b{font-size:16px;color:#fff}"
                 + "button{width:100%;height:46px;border:0;border-radius:9999px;background:#fff;color:#191919;"
                 + "font-weight:700;font-size:14px;cursor:pointer}</style></head><body>"
                 + "<div class='card'><div class='k'>VPS PULSE · OFFLINE</div>"
                 + "<h2>无法连接监控服务</h2>"
-                + "<p>请检查网络连接或确认节点 23.238.13.133:8443 在线。</p>"
+                + "<p>请确认节点 23.238.13.133:8443 在线，或检查当前网络路由。</p>"
+                + "<div class='tip'>提示：若联通移动网络暂时无法直连，可尝试切换 Wi-Fi / 校园网后重试。</div>"
+                + cacheBlock
                 + "<button onclick=\"location.replace('" + PulseApiClient.INDEX_URL + "')\">重试连接</button>"
                 + "</div></body></html>";
         webView.loadDataWithBaseURL(null, html, "text/html", "utf-8", null);

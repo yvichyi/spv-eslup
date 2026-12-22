@@ -22,20 +22,29 @@ public final class PulseApiClient {
     public static final String INDEX_URL = BASE_URL + "index.html";
     public static final String METRICS_URL = BASE_URL + "api/metrics";
     public static final String USAGE_URL = BASE_URL + "api/usage";
+    public static final String LATENCY_URL = BASE_URL + "api/latency";
 
     private static final String CACHE_PREFS = "pulse_api_cache";
     private static final String KEY_METRICS_JSON = "metrics_json";
     private static final String KEY_USAGE_JSON = "usage_json";
+    private static final String KEY_LATENCY_JSON = "latency_json";
     private static final String KEY_TIME_STR = "time_str";
 
     public static final class Snapshot {
         public boolean ok;
         public int cores = 1;
         public double cpuPercent;
+        public double cpuUser;
+        public double cpuSys;
+        public double cpuIo;
         public double load1m;
         public double memPercent;
+        public double memAvailBytes;
+        public double swapPercent;
         public double rxBps;
         public double txBps;
+        public double rttMs = -1;
+        public double lossPct;
         public long uptimeSec;
         public double monthBytes;
         public double quotaBytes;
@@ -51,8 +60,9 @@ public final class PulseApiClient {
         SharedPreferences sp = ctx.getSharedPreferences(CACHE_PREFS, Context.MODE_PRIVATE);
         String mRaw = sp.getString(KEY_METRICS_JSON, null);
         String uRaw = sp.getString(KEY_USAGE_JSON, null);
+        String lRaw = sp.getString(KEY_LATENCY_JSON, null);
         String tStr = sp.getString(KEY_TIME_STR, "--:--");
-        return parse(mRaw, uRaw, tStr, mRaw != null);
+        return parse(mRaw, uRaw, lRaw, tStr, mRaw != null);
     }
 
     public static Snapshot fetchAndCache(Context ctx) {
@@ -62,13 +72,20 @@ public final class PulseApiClient {
 
         String mRaw = null;
         String uRaw = null;
+        String lRaw = null;
         try {
-            mRaw = fetchUrl(METRICS_URL);
+            mRaw = fetchUrl(METRICS_URL, 5000);
         } catch (Exception ignored) {
         }
-        try {
-            uRaw = fetchUrl(USAGE_URL);
-        } catch (Exception ignored) {
+        if (mRaw != null) {
+            try {
+                uRaw = fetchUrl(USAGE_URL, 4000);
+            } catch (Exception ignored) {
+            }
+            try {
+                lRaw = fetchUrl(LATENCY_URL, 3500);
+            } catch (Exception ignored) {
+            }
         }
 
         SharedPreferences sp = ctx.getSharedPreferences(CACHE_PREFS, Context.MODE_PRIVATE);
@@ -79,8 +96,16 @@ public final class PulseApiClient {
             if (uRaw != null) {
                 ed.putString(KEY_USAGE_JSON, uRaw);
             }
+            if (lRaw != null) {
+                ed.putString(KEY_LATENCY_JSON, lRaw);
+            }
             ed.apply();
-            return parse(mRaw, uRaw != null ? uRaw : sp.getString(KEY_USAGE_JSON, null), nowStr, true);
+            return parse(
+                    mRaw,
+                    uRaw != null ? uRaw : sp.getString(KEY_USAGE_JSON, null),
+                    lRaw != null ? lRaw : sp.getString(KEY_LATENCY_JSON, null),
+                    nowStr,
+                    true);
         } else {
             Snapshot cached = getCachedSnapshot(ctx);
             cached.ok = false;
@@ -88,7 +113,7 @@ public final class PulseApiClient {
         }
     }
 
-    private static Snapshot parse(String mRaw, String uRaw, String timeStr, boolean ok) {
+    private static Snapshot parse(String mRaw, String uRaw, String lRaw, String timeStr, boolean ok) {
         Snapshot s = new Snapshot();
         s.timeStr = timeStr != null ? timeStr : "--:--";
         s.ok = ok;
@@ -107,6 +132,9 @@ public final class PulseApiClient {
                 }
                 if (cpu != null) {
                     s.cpuPercent = cpu.optDouble("total_percent", 0);
+                    s.cpuUser = cpu.optDouble("user_percent", 0);
+                    s.cpuSys = cpu.optDouble("system_percent", 0);
+                    s.cpuIo = cpu.optDouble("iowait_percent", 0);
                     JSONArray la = cpu.optJSONArray("load_avg");
                     if (la != null && la.length() > 0) {
                         s.load1m = la.optDouble(0, 0);
@@ -114,6 +142,8 @@ public final class PulseApiClient {
                 }
                 if (mem != null) {
                     s.memPercent = mem.optDouble("percent", 0);
+                    s.memAvailBytes = mem.optDouble("available_bytes", 0);
+                    s.swapPercent = mem.optDouble("swap_percent", 0);
                 }
                 if (net != null) {
                     s.rxBps = net.optDouble("rx_bytes_per_sec", 0);
@@ -136,6 +166,29 @@ public final class PulseApiClient {
             } catch (Exception ignored) {
             }
         }
+        if (lRaw != null) {
+            try {
+                JSONObject lo = new JSONObject(lRaw);
+                JSONArray targets = lo.optJSONArray("targets");
+                if (targets != null && targets.length() > 0) {
+                    JSONObject t0 = targets.optJSONObject(0);
+                    if (t0 != null) {
+                        JSONObject latest = t0.optJSONObject("latest");
+                        if (latest != null && !latest.isNull("rtt_ms")) {
+                            s.rttMs = latest.optDouble("rtt_ms", -1);
+                        }
+                        JSONObject stats = t0.optJSONObject("stats");
+                        if (stats != null) {
+                            JSONObject s24 = stats.optJSONObject("24h");
+                            if (s24 != null) {
+                                s.lossPct = s24.optDouble("loss_pct", 0);
+                            }
+                        }
+                    }
+                }
+            } catch (Exception ignored) {
+            }
+        }
         return s;
     }
 
@@ -149,10 +202,10 @@ public final class PulseApiClient {
         return out;
     }
 
-    private static String fetchUrl(String urlStr) throws Exception {
+    private static String fetchUrl(String urlStr, int timeoutMs) throws Exception {
         HttpsURLConnection conn = (HttpsURLConnection) new URL(urlStr).openConnection();
-        conn.setConnectTimeout(5000);
-        conn.setReadTimeout(5000);
+        conn.setConnectTimeout(timeoutMs);
+        conn.setReadTimeout(timeoutMs);
         conn.setRequestProperty("Cache-Control", "no-store");
         try {
             if (conn.getResponseCode() != 200) {
@@ -205,5 +258,10 @@ public final class PulseApiClient {
         if (d > 0) return d + "D " + h + "H";
         if (h > 0) return h + "H " + m + "M";
         return m + "M";
+    }
+
+    public static String fmtMs(double ms) {
+        if (ms < 0) return "--";
+        return Math.round(ms) + "ms";
     }
 }
